@@ -273,6 +273,14 @@ Jedes Spiel bekommt beim ersten Import eine interne ID. Beim nächsten Import, i
 ## Etappe 6 – Neue Felder
 - **Sicherheit & Ausrüstung:** Schalter „Auffälligkeit festgestellt“ + Textfeld; roter Rahmen; im Bericht und in der Statistik hervorgehoben.
 - **Empfehlung (nur R2 oder Saisonende):** Aufstieg empfohlen / Stufe halten / gezielte Förderung.
+- **Potenzial (pro Schiedsrichter und Spiel, vorgemerkt 13.12.2026):** Knopfreihe mit fünf Stufen, je mit kurzer Erklärung:
+  1. **Bereit für höhere Stufe** – könnte jetzt schon eine Stufe höher pfeifen
+  2. **Auf Kurs** – entwickelt sich gut, höhere Stufe ist ein realistisches Ziel
+  3. **Passt auf aktueller Stufe** – dort gut aufgehoben, im Moment kein Aufstieg angezeigt
+  4. **Braucht noch Zeit** – auf der aktuellen Stufe noch nicht ganz sicher
+  5. **Nicht beurteilbar** – z. B. zu wenig gesehen
+
+  Dazu eine freiwillige **Zielstufe** (Auswahl aus der Liste der Ligen), sinnvoll bei Stufe 1 und 2. **Kein Einfluss auf den Score.** Nicht im Druck – nur in der App und in der Saison-Statistik (Spalte „Potenzial“ mit der neuesten Einschätzung pro Schiedsrichter). Im Export 1.2 enthalten; Dateien 1.0 und 1.1 ohne das Feld bleiben lesbar. Texte über `t()` in DE/EN/FR/IT; gespeicherte Werte bleiben deutsch (wie Coaching, Liga). Offen vor der Umsetzung: Abgrenzung zur „Empfehlung“ oben (zusammenlegen oder beide behalten) – Livio entscheidet.
 - **Kurzbeschreibung pro Note und Kriterium:** Beim Antippen einer Note erscheint, was sie bei diesem Kriterium bedeutet (einheitlicher Massstab). Texte in einer eigenen Datei (`js/rubric.js`), damit Livio sie selbst anpassen kann.
 - Exportformat auf Version 1.2 erweitern; 1.0/1.1 bleiben lesbar.
 
