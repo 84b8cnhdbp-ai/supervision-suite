@@ -75,7 +75,7 @@ def main():
                 b.klick('#btnSichern')
                 b.js(f"{FENSTER}.querySelectorAll('.fenster-eintrag')[1].click()")
                 b.js('new Promise((r) => setTimeout(r, 600))')
-                pruefe(b.js("document.activeElement.id") == 'spiel_datum', L + f"Sichern: Sprung zum Datum landet bei {b.js('document.activeElement.id')}")
+                pruefe(b.js("document.activeElement.id") == 'spiel_tag', L + f"Sichern: Sprung zum Datum landet bei {b.js('document.activeElement.id')}")
 
                 # 3. Zurücksetzen
                 start()

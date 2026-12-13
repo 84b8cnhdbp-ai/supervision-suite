@@ -7,20 +7,36 @@ Meldung zeigen. Der Arbeitsordner bleibt unberührt (wird am Ende geprüft).
 Aufruf:   python3 tests/tools/gegenprobe.py               (alle)
           python3 tests/tools/gegenprobe.py system-vermerk animation-druck
           python3 tests/tools/gegenprobe.py --liste
-Neue Gegenprobe: unten in GEGENPROBEN eintragen (Datei, alter Text, neuer Text – der alte Text muss vorkommen).
+Neue Gegenprobe: unten in GEGENPROBEN eintragen (Datei, alter Text, neuer Text – der alte Text muss vorkommen;
+oder Datei und Funktion, die den ganzen Text umbaut, z. B. nummer_wie_referenz).
 Abbruchcode 1, wenn eine Gegenprobe nicht anschlägt oder veraltet ist.
 """
 import hashlib
 import os
 import shutil
+import re
 import subprocess
 import sys
 import tempfile
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
+sys.path.insert(0, HIER)
+from werkzeug import REFERENZ  # noqa: E402
 
-# name: (Test, [(Datei, alter Text, neuer Text)], erwartete Meldung, Beschreibung[, erwarteter Abbruchcode])
+VERSION = re.compile(r'\?v=(\d+)"')
+
+
+def nummer_wie_referenz(text):
+    """Setzt jede ?v= in index.html auf die Nummer des Referenzstands (stand-etappe-2) – egal, wie hoch die aktuelle
+    ist. Gibt None zurück, wenn keine Nummer zu finden ist (Gegenprobe veraltet)."""
+    alt = subprocess.run(['git', '-C', REPO, 'show', f'{REFERENZ}:index.html'], check=True, capture_output=True, text=True).stdout
+    nummern = set(VERSION.findall(alt))
+    if len(nummern) != 1 or not VERSION.search(text):
+        return None
+    return VERSION.sub(f'?v={nummern.pop()}"', text)
+
+# name: (Test, [(Datei, alter Text, neuer Text) oder (Datei, Funktion)], erwartete Meldung, Beschreibung[, erwarteter Abbruchcode])
 # Abbruchcode Standard 1 (Test muss rot werden). 0 nur für Gegenproben, die zeigen, dass ein Verbindungsabbruch allein
 # einmal wiederholt wird (grün MIT Hinweis – die erwartete Meldung ist dann der Hinweis).
 ABBRUCH_LIGA = ('tests/tools/liga-test.py',
@@ -61,6 +77,7 @@ GEGENPROBEN = {
     ], 'Bewertung', 'neuer Stand liest unter anderem Speicherschlüssel'),
     'wechsel-ohne-erhoehung': ('wechsel-test.py', [
         ('js/app.js', '// Start der App und Service Worker', '// Start der App und Service Worker (Gegenprobe: geändert ohne erhöhte ?v=)'),
+        ('index.html', nummer_wie_referenz),   # geänderter Code, Nummer wie stand-etappe-2: ohne Erhöhung
     ], 'Update würde blockiert', 'neuer Code mit derselben ?v= wie stand-etappe-2'),
     'score-spalte-alte-regel': ('score-test.py', [
         ('js/layout.js', "  wurzel.setProperty('--spalte-oben', Math.floor(Math.min(normal, window.innerHeight - hoehe - 12)) + 'px');",
@@ -100,6 +117,20 @@ GEGENPROBEN = {
         ('tests/tools/sw-test.py', ANTWORT_SW,
          "    ok = M['done'].wait(240) if sc != 'offline' else False; p.kill()")],
         'auch bei der Wiederholung', 'Szenario antwortet nie: rot (vorher grün mit „TIMEOUT“)'),
+    'datum-utc': ('datum-test.py', [
+        ('js/spiel.js', "  return { tag: `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`,\n    stunde: zwei(d.getHours()),",
+         "  return { tag: d.toISOString().slice(0, 10),\n    stunde: zwei(d.getUTCHours()),"),
+    ], 'Ortszeit', 'Startwerte aus toISOString() (UTC) statt aus der Ortszeit'),
+    'datum-alte-minute': ('datum-test.py', [
+        ('js/spiel.js', "  const liste = !wahl || werte.includes(wahl) ? werte.slice() : [...werte, wahl].sort();",
+         "  const liste = werte.slice();"),
+    ], '17:20', 'alte Minute 20 fehlt in der Auswahl'),
+    'datum-startwert-gespeichert': ('datum-test.py', [
+        ('js/spiel.js', "  const neu = !g.spiel_paarung && !g.spiel_datum;", "  const neu = !g.spiel_datum;"),
+    ], 'Spiel ohne Datum zeigt Startwerte', 'Startwerte auch bei einem gespeicherten Spiel ohne Datum'),
+    'datum-startwert-vor-fertig': ('datum-test.py', [
+        ('js/spiel.js', "  zeigeDatumZeit(anzeige);\n", "  zeigeDatumZeit(anzeige);\n  if (neu) document.getElementById('spiel_datum').value = `${anzeige.tag}T${anzeige.stunde}:${anzeige.minute}`;\n"),
+    ], 'nach Abbrechen Datum gespeichert', 'Startwerte schon beim Öffnen im versteckten Feld (Abbrechen übernimmt sie)'),
     'dateiwahl-display-none': ('dateiwahl-test.py', [
         ('index.html', 'id="kaderDatei" class="datei-feld"', 'id="kaderDatei" class="datei-feld" hidden'),
     ], 'display: none', 'Dateifeld wieder display: none'),
@@ -124,12 +155,19 @@ def gegenprobe(name):
     kopie = tempfile.mkdtemp(prefix='gegenprobe-')
     try:
         shutil.copytree(REPO, kopie, dirs_exist_ok=True, ignore=shutil.ignore_patterns('ergebnisse', '__pycache__'))
-        for datei, alt, neu in aenderungen:
+        for datei, *aenderung in aenderungen:
             p = os.path.join(kopie, datei)
             s = open(p, encoding='utf-8').read()
-            if alt not in s:
-                return False, f'veraltet: Text in {datei} nicht gefunden – Gegenprobe anpassen'
-            open(p, 'w', encoding='utf-8').write(s.replace(alt, neu))
+            if len(aenderung) == 1:   # Funktion: bekommt den Text, gibt den neuen zurück (None = nicht anwendbar)
+                neu_text = aenderung[0](s)
+                if neu_text is None:
+                    return False, f'veraltet: {aenderung[0].__name__} in {datei} nicht anwendbar – Gegenprobe anpassen'
+            else:
+                alt, neu = aenderung
+                if alt not in s:
+                    return False, f'veraltet: Text in {datei} nicht gefunden – Gegenprobe anpassen'
+                neu_text = s.replace(alt, neu)
+            open(p, 'w', encoding='utf-8').write(neu_text)
         r = subprocess.run([sys.executable, os.path.join(kopie, 'tests', 'tools', test)], capture_output=True, text=True, cwd=kopie)
         letzte = (r.stdout.strip().splitlines() or [''])[-1]
         if r.returncode != soll_code:

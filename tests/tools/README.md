@@ -37,7 +37,7 @@ python3 tests/tools/alle-tests.py --ohne-sw  # ohne Service-Worker-Test (ca. 1 M
 ```
 
 Führt Daten-Test (Deutsch und Englisch), Texte- (streng), Kunstsprache-, Vereins-, Fenster-, Knopfreihen-, Layout-, Score-,
-Spiel-, System-, Szene-, Übersicht-, Druck-, Bereiche-, Animations-, Wechsel-, Dateiwahl- und Service-Worker-Test aus und zeigt eine Zusammenfassung
+Spiel-, Datum-, System-, Szene-, Übersicht-, Druck-, Bereiche-, Animations-, Wechsel-, Dateiwahl- und Service-Worker-Test aus und zeigt eine Zusammenfassung
 mit der Schlussmeldung jedes Tests (aus stdout; Meldungen auf stderr werden zusätzlich angezeigt).
 Die Bilder (`bilder.py`) kommen zusätzlich, wenn sich das Aussehen ändert.
 
@@ -160,6 +160,22 @@ nichts Verworfenes), „Fertig“ speichert; Begegnung „CLUB.kurz – Gegner�
 geändert wird; Visum wie früher; Namen und Durchgang je Rolle; Systemwechsel mit Rückfrage („Abbrechen“ vorgewählt)
 nur bei vorhandenen Bewertungen; Spielnummer als Hinweis getrennt von den Pflichtpunkten, Sichern bleibt möglich;
 automatisch öffnen nur ohne Spiel; Grössen 768/834/1194 px, DE/EN.
+
+## Datum-Test – Datum & Zeit im Fenster „Spiel bearbeiten“
+
+```sh
+python3 tests/tools/datum-test.py
+```
+
+Mit fester Uhrzeit (Zeitzone Europe/Zurich): Tag als Kalender, Stunde (00–23) und Minute (00/15/30/45) als Auswahl,
+kein `datetime-local` mehr (ein Tipp auf die Zeit öffnet keinen Kalender). Gespeichert wird wie bisher über das
+versteckte Feld `spiel_datum`, Format genau `JJJJ-MM-TTTHH:MM` bzw. leer. Neues Spiel und „Spiel zurücksetzen“
+(echte Klicks) starten mit heute, aktueller Stunde und Minute abgerundet auf die Viertelstunde – aus der Ortszeit
+(00:07 bleibt am selben Tag); gespeichert erst mit „Fertig“ (Abbrechen und späteres Speichern übernehmen nichts).
+Gespeichertes Spiel behält Datum und Zeit Zeichen für Zeichen; ohne Datum bleibt es leer („––“), Tag wählen setzt
+die Zeit von jetzt. Alte Zeit 17:20: Minute 20 in der Auswahl, bleibt beim Speichern, auch wenn nur der Tag
+geändert wird. Sprung „Datum fehlt“ landet auf dem Tag. 768/834/1194/1440 px, Ziele mind. 44 px, DE/EN.
+Gegenproben: `datum-utc`, `datum-alte-minute`, `datum-startwert-gespeichert`, `datum-startwert-vor-fertig`.
 
 ## System-Test – Standard-System für neue Spiele
 

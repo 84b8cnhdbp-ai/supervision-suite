@@ -25,6 +25,7 @@ TESTS = [
     ('Layout-Test', ['layout-test.py']),
     ('Score-Test', ['score-test.py']),
     ('Spiel-Test', ['spiel-test.py']),
+    ('Datum-Test', ['datum-test.py']),
     ('System-Test', ['system-test.py']),
     ('Liga-Test', ['liga-test.py']),
     ('Szene-Test', ['szene-test.py']),

@@ -43,6 +43,54 @@ function spielHinweise() {
   ];
 }
 
+// ---------- Datum & Zeit ----------
+// Gespeichert wird unverändert der Text des früheren Felds datetime-local: „JJJJ-MM-TTTHH:MM“ oder „“ (verstecktes
+// Feld spiel_datum, das saveGlobalState() liest). Sichtbar sind Tag, Stunde und Minute. Der Wert wird nur neu gebildet,
+// wenn eines der sichtbaren Felder geändert wird – sonst bleibt der gespeicherte Text Zeichen für Zeichen gleich.
+// Startwerte (jetzt) bekommt nur ein neues Spiel; ins versteckte Feld kommen sie erst mit „Fertig“.
+
+let sfDatumWert = '';   // Wert, den „Fertig“ ins versteckte Feld spiel_datum schreibt
+const ZEIT_STUNDEN = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+const ZEIT_MINUTEN = ['00', '15', '30', '45'];
+
+function jetztDatumZeit() {
+  const d = new Date();   // Ortszeit – nicht toISOString() (UTC: am Abend der falsche Tag, falsche Stunde)
+  const zwei = (n) => String(n).padStart(2, '0');
+  return { tag: `${d.getFullYear()}-${zwei(d.getMonth() + 1)}-${zwei(d.getDate())}`,
+    stunde: zwei(d.getHours()), minute: zwei(Math.floor(d.getMinutes() / 15) * 15) };
+}
+
+function zerlegeDatumZeit(wert) {
+  const m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(wert || '');
+  return m ? { tag: m[1], stunde: m[2], minute: m[3] } : { tag: '', stunde: '', minute: '' };
+}
+
+// Auswahl füllen; ein gespeicherter Wert ausserhalb der Liste (z. B. Minute 20) erscheint an seiner Stelle.
+// Ohne Wert steht „––“ (nur bei einem Spiel ohne Datum).
+function fuelleZeitAuswahl(id, werte, wahl) {
+  const liste = !wahl || werte.includes(wahl) ? werte.slice() : [...werte, wahl].sort();
+  const sel = document.getElementById(id);
+  sel.replaceChildren(...(wahl ? liste : ['', ...liste]).map((w) => new Option(w || t('time_none'), w)));
+  sel.value = wahl;
+}
+
+function zeigeDatumZeit({ tag, stunde, minute }) {
+  document.getElementById('spiel_tag').value = tag;
+  fuelleZeitAuswahl('spiel_stunde', ZEIT_STUNDEN, stunde);
+  fuelleZeitAuswahl('spiel_minute', ZEIT_MINUTEN, minute);
+}
+
+function datumZeitGeaendert(e) {
+  const tag = document.getElementById('spiel_tag').value;
+  // Tag gewählt bei einem Spiel ohne Zeit: Zeit von jetzt (Viertelstunde)
+  if (e && e.target.id === 'spiel_tag' && tag && !document.getElementById('spiel_stunde').value) {
+    const jetzt = jetztDatumZeit();
+    zeigeDatumZeit({ tag, stunde: jetzt.stunde, minute: jetzt.minute });
+  }
+  const stunde = document.getElementById('spiel_stunde').value, minute = document.getElementById('spiel_minute').value;
+  sfDatumWert = tag && stunde && minute ? `${tag}T${stunde}:${minute}` : '';
+}
+
 // ---------- Fenster füllen ----------
 
 function fuelleSpielDialog() {
@@ -50,6 +98,11 @@ function fuelleSpielDialog() {
   document.getElementById('spiel_id').value = g.spiel_id || '';
   document.getElementById('spiel_liga').value = ligaAusDaten(g);
   document.getElementById('spiel_datum').value = g.spiel_datum || '';
+  // Neues Spiel (kein Gegner, kein Datum – wie beim automatischen Öffnen): heute, jetzt; sonst der gespeicherte Wert
+  const neu = !g.spiel_paarung && !g.spiel_datum;
+  const anzeige = neu ? jetztDatumZeit() : zerlegeDatumZeit(g.spiel_datum);
+  zeigeDatumZeit(anzeige);
+  sfDatumWert = neu ? `${anzeige.tag}T${anzeige.stunde}:${anzeige.minute}` : (g.spiel_datum || '');
   document.getElementById('spiel_ort').value = g.spiel_ort || '';
   document.getElementById('supervisor_name').value = g.supervisor_name || '';
   const paarung = g.spiel_paarung || '';
@@ -136,7 +189,7 @@ function oeffneSpielDialog(fokusId) {
   if (typeof toggleMehr === 'function' && !document.getElementById('mehrMenu').hidden) toggleMehr(false);
   fuelleSpielDialog();
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
-  const ziel = document.getElementById(fokusId || 'spiel_id');
+  const ziel = document.getElementById(fokusId === 'spiel_datum' ? 'spiel_tag' : (fokusId || 'spiel_id'));   // Datum: sichtbarer Tag
   if (ziel) { ziel.focus(); ziel.scrollIntoView({ block: 'center' }); }
 }
 
@@ -184,6 +237,7 @@ async function spielFertig() {
       : (gegner ? spielPraefix() + gegner : '');
 
   // 3. Spieldaten speichern – mit denselben Funktionen wie früher beim Tippen
+  document.getElementById('spiel_datum').value = sfDatumWert;   // Datum & Zeit (unverändert, wenn nicht angefasst)
   const geaendert = (feld, schluessel) => document.getElementById(feld).value !== (g[schluessel] || '');
   const datumNeu = geaendert('spiel_datum', 'spiel_datum');
   const ortNeu = geaendert('spiel_ort', 'spiel_ort');
@@ -213,6 +267,10 @@ function initSpiel() {
   document.getElementById('spiel_id').addEventListener('input', aktualisiereSfHinweise);
   document.getElementById('spiel_liga').addEventListener('change', aktualisiereSfHinweise);
   document.getElementById('spiel_gegner').addEventListener('input', aktualisiereSfHinweise);
+  ['spiel_tag', 'spiel_stunde', 'spiel_minute'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', datumZeitGeaendert);
+    document.getElementById(id).addEventListener('change', datumZeitGeaendert);
+  });
   aktualisiereSpielTitel();
   // Noch kein Spiel erfasst (kein Gegner und kein Datum): Fenster automatisch öffnen
   const g = gameData.global || {};

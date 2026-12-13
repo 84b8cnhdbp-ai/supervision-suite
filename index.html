@@ -12,9 +12,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/app.css?v=33">
-<script src="js/club.js?v=33"></script>
-<script src="js/theme.js?v=33"></script>
+<link rel="stylesheet" href="css/app.css?v=34">
+<script src="js/club.js?v=34"></script>
+<script src="js/theme.js?v=34"></script>
 </head>
 <body>
 
@@ -437,8 +437,14 @@
         </div>
         <label class="sf-zeile" for="spiel_gegner"><span class="sf-label" data-i18n="lbl_opponent">Gegner</span>
           <span class="sf-gegner"><span class="sf-praefix" id="sfPraefix"></span><input type="text" id="spiel_gegner" autocomplete="off" data-i18n-placeholder="ph_opponent" placeholder=""></span></label>
-        <label class="sf-zeile" for="spiel_datum"><span class="sf-label" data-i18n="lbl_datetime">Datum &amp; Zeit</span>
-          <input type="datetime-local" id="spiel_datum"></label>
+        <div class="sf-zeile"><label class="sf-label sf-label-feld" for="spiel_tag" data-i18n="lbl_datetime">Datum &amp; Zeit</label>
+          <span class="sf-datum">
+            <input type="date" id="spiel_tag" data-i18n-aria-label="lbl_date" aria-label="Datum">
+            <select id="spiel_stunde" data-i18n-aria-label="lbl_hour" aria-label="Stunde"></select>
+            <span class="sf-doppelpunkt" aria-hidden="true">:</span>
+            <select id="spiel_minute" data-i18n-aria-label="lbl_minute" aria-label="Minute"></select>
+          </span>
+          <input type="hidden" id="spiel_datum"></div>
         <label class="sf-zeile" for="spiel_ort"><span class="sf-label" data-i18n="lbl_arena">Spielort / Arena</span>
           <input type="text" id="spiel_ort" data-i18n-placeholder="ph_arena" placeholder=""></label>
       </div>
@@ -483,20 +489,20 @@
   </div>
 </dialog>
 
-<script src="js/i18n.js?v=33"></script>
-<script src="js/dialog.js?v=33"></script>
-<script src="js/segment.js?v=33"></script>
-<script src="js/layout.js?v=33"></script>
-<script src="js/spiel.js?v=33"></script>
-<script src="js/szene.js?v=33"></script>
-<script src="js/druck.js?v=33"></script>
-<script src="js/bewegung.js?v=33"></script>
-<script src="js/config.js?v=33"></script>
-<script src="js/scoring.js?v=33"></script>
-<script src="js/storage.js?v=33"></script>
-<script src="js/ui.js?v=33"></script>
-<script src="js/export.js?v=33"></script>
-<script src="js/stats.js?v=33"></script>
-<script src="js/app.js?v=33"></script>
+<script src="js/i18n.js?v=34"></script>
+<script src="js/dialog.js?v=34"></script>
+<script src="js/segment.js?v=34"></script>
+<script src="js/layout.js?v=34"></script>
+<script src="js/spiel.js?v=34"></script>
+<script src="js/szene.js?v=34"></script>
+<script src="js/druck.js?v=34"></script>
+<script src="js/bewegung.js?v=34"></script>
+<script src="js/config.js?v=34"></script>
+<script src="js/scoring.js?v=34"></script>
+<script src="js/storage.js?v=34"></script>
+<script src="js/ui.js?v=34"></script>
+<script src="js/export.js?v=34"></script>
+<script src="js/stats.js?v=34"></script>
+<script src="js/app.js?v=34"></script>
 </body>
 </html>

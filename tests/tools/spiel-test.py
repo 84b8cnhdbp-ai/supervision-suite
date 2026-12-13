@@ -82,7 +82,8 @@ def main():
             pruefe(b.js(GESPEICHERT)['global']['spiel_paarung'] == 'Team Blau vs. Team Rot', 'alte Begegnung wurde ohne Änderung umgeschrieben')
             b.klick('#spielTitel')
             setze('spiel_gegner', 'Gastteam'); setze('spiel_id', 'A-123'); setze('spiel_ort', 'Neue Halle')
-            setze('spiel_datum', '2026-12-05T18:00'); setze('supervisor_name', 'Beispiel Anna')
+            setze('spiel_tag', '2026-12-05'); setze('spiel_stunde', '18'); setze('spiel_minute', '00')   # sichtbare Felder
+            setze('supervisor_name', 'Beispiel Anna')
             b.js("document.getElementById('spiel_liga').value = 'U14-Elit'")
             b.klick('#sfFertig')
             g = b.js(GESPEICHERT)['global']
@@ -144,10 +145,10 @@ def main():
             pruefe(b.js(OFFEN) and b.js('document.activeElement.id') == 'spiel_id', 'Bereit-Zeichen (Hinweis) öffnet nicht die Spielnummer')
             b.taste('Escape')
             # Datum fehlt: Pflicht, Sprung öffnet das Fenster bei „Datum & Zeit“
-            b.klick('#spielTitel'); setze('spiel_datum', ''); b.klick('#sfFertig')
+            b.klick('#spielTitel'); setze('spiel_tag', ''); b.klick('#sfFertig')
             pruefe(b.js("[...document.querySelectorAll('#bereitListe .bereit-fehlt')].map((x) => x.dataset.punkt)") == ['datum'], 'Datum fehlt nicht als Pflicht')
             b.klick('#bereitChip')
-            pruefe(b.js(OFFEN) and b.js('document.activeElement.id') == 'spiel_datum', 'Sprung zum Datum öffnet nicht das Fenster')
+            pruefe(b.js(OFFEN) and b.js('document.activeElement.id') == 'spiel_tag', 'Sprung zum Datum öffnet nicht das Fenster')
             b.taste('Escape')
 
             # 7. Automatisch öffnen nur ohne Spiel
