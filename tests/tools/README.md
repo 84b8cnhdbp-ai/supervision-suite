@@ -9,8 +9,10 @@ Alle Befehle im Projektordner ausführen.
 **Referenz:** Alle Vergleiche mit dem alten Stand (Daten-, Übersicht-, Wechsel-Test, `bilder.py --gegen`) laufen
 standardmässig gegen den Tag `stand-etappe-2` (Stand nach Etappe 2, `f5c1070`, ausgeliefert seit 26.11.2026), nicht
 gegen `main` – so bleiben sie gültig, auch wenn `main` weiterläuft. Ein anderer Stand geht mit `--gegen …` bzw. `--von …`.
-Der Wechsel-Test prüft immer **beide** Wege auf den neuen Stand: ab `stand-etappe-2` und ab `stand-etappe-1` (Stand vor
-Etappe 2, `5e59592`) – Geräte können noch auf dem älteren Stand sein und direkt springen.
+Der Wechsel-Test prüft immer **drei** Wege auf den neuen Stand: ab `stand-2026-12-13` (`fa25dd7`, ausgeliefert am
+13.12.2026, Korrektur Datum & Zeit, `?v=34`), ab `stand-etappe-2` und ab `stand-etappe-1` (Stand vor Etappe 2, `5e59592`) –
+Geräte können auf jedem dieser Stände sein und direkt springen. Ziel des Notfall-Ablaufs (Arbeitsplan) und damit des
+Rückwegs mit `--rueck` ist `stand-2026-12-13` (`NOTFALL_ZIEL` in `werkzeug.py`).
 
 **Gegenproben** nie im Arbeitsordner, immer in einer temporären Kopie: `python3 tests/tools/gegenprobe.py` (siehe unten).
 
@@ -283,16 +285,17 @@ Hochzählen (Druckansicht und `beforeprint`): Zahl und Ring sofort fertig. Mit �
 ## Wechsel-Test – vom alten auf den neuen Stand, ohne Datenverlust
 
 ```sh
-python3 tests/tools/wechsel-test.py                 # beide Wege: stand-etappe-2 → neu und stand-etappe-1 → neu
+python3 tests/tools/wechsel-test.py                 # drei Wege: ab stand-2026-12-13, stand-etappe-2 und stand-etappe-1
 python3 tests/tools/wechsel-test.py --von stand-etappe-1            # nur ein Weg
-python3 tests/tools/wechsel-test.py --von stand-etappe-2 --rueck ORDNER  # Rückweg aus einem Ordner (Notfall-Ablauf)
+python3 tests/tools/wechsel-test.py --von stand-2026-12-13 --rueck ORDNER  # Rückweg aus einem Ordner (Notfall-Ablauf)
 python3 tests/tools/wechsel-test.py --gegenprobe    # prüft den Test selbst: muss rot werden
 ```
 
 Je Weg ein Browser-Profil, eine Adresse – wie auf dem iPad: Im alten Stand wird über **dessen** Oberfläche eine Bewertung
 ausgefüllt (Kader per echter Dateiwahl, Spieldaten, zwei Schiedsrichter, Szenen – ab Etappe 1 mit alten Zeitangaben im
 Notizfeld, ab Etappe 2 über das Szene-Fenster –, Englisch, dunkel), **nicht** exportiert. Etappe 1 mit 4-Mann (damaliger
-Standard), Etappe 2 mit 2-Mann über „Spiel bearbeiten“. Dann liefert dieselbe Adresse den neuen Stand: neue Version vollständig (keine
+Standard), Etappe 2 mit 2-Mann über „Spiel bearbeiten“ (ab `stand-2026-12-13` das Datum über Tag, Stunde und Minute;
+geprüft wird, dass im alten Stand wirklich `2026-11-07T17:30` gespeichert ist – Gegenprobe `wechsel-datum-alte-art`). Dann liefert dieselbe Adresse den neuen Stand: neue Version vollständig (keine
 gemischten Versionen), Speicher beim Start unverändert, jedes Feld mit dem alten Wert, Scores sowie Export-JSON und CSV
 gleich wie in der alten Oberfläche (gewollte Abweichungen wie im Daten-Test), Einstellungen bleiben, offline aus dem
 Cache. Rückweg (alter Code mit höherer `?v=`, wie `git revert`): nach Bearbeiten und Darstellung „Auto“ startet die

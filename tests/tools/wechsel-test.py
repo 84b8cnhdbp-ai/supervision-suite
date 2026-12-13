@@ -1,7 +1,9 @@
 """Wechsel-Test: Eine nicht exportierte Bewertung übersteht den Wechsel von einem alten auf den neuen Stand.
 
-Geräte können auf verschiedenen alten Ständen sein und springen direkt auf den neuen. Darum zwei Wege, je mit eigenem
+Geräte können auf verschiedenen alten Ständen sein und springen direkt auf den neuen. Darum drei Wege, je mit eigenem
 Browser-Profil (eine Adresse – wie auf dem iPad):
+- stand-2026-12-13 → neu  (ausgeliefert am 13.12.2026, ?v=34: Etappe 2 mit Korrektur Datum & Zeit; ausgefüllt über
+  diese Oberfläche, Datum über Tag, Stunde und Minute)
 - stand-etappe-2 → neu  (Stand nach Etappe 2, ?v=33; ausgefüllt über die Oberfläche von Etappe 2)
 - stand-etappe-1 → neu  (Stand vor Etappe 2, ?v=7; ausgefüllt über die alte Oberfläche)
 
@@ -28,12 +30,12 @@ Welcher Stand aktiv ist, erkennt der Test an einer Markierung, die er nur in sei
 Ist der Arbeitsstand noch codegleich mit dem alten Stand (gleiche ?v=, z. B. direkt nach dem Anlegen eines Branches),
 erhöht der Test die Nummer nur in seiner Kopie und meldet das. Anderer Code mit gleicher oder kleinerer ?v= ist ein Fehler.
 
-Rückweg aus dem echten Notfall-Ablauf (siehe Arbeitsplan), nur für den Weg ab stand-etappe-2:
-  python3 tests/tools/wechsel-test.py --von stand-etappe-2 --rueck /pfad/zum/ergebnis
+Rückweg aus dem echten Notfall-Ablauf (siehe Arbeitsplan), nur für den Weg ab dessen Ziel (NOTFALL_ZIEL, stand-2026-12-13):
+  python3 tests/tools/wechsel-test.py --von stand-2026-12-13 --rueck /pfad/zum/ergebnis
 
 Gegenprobe (von Hand, prüft den Test selbst):
   python3 tests/tools/wechsel-test.py --gegenprobe   (neuer Stand speichert unter anderem Schlüssel -> muss rot werden)
-Aufruf: python3 tests/tools/wechsel-test.py [--von stand-etappe-1]   (ohne --von: beide Wege; Abbruchcode 1 bei Fehlern)
+Aufruf: python3 tests/tools/wechsel-test.py [--von stand-etappe-1]   (ohne --von: alle drei Wege; Abbruchcode 1 bei Fehlern)
 """
 import http.server
 import importlib.util
@@ -47,7 +49,7 @@ import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from werkzeug import REPO, FIXTURES, REFERENZ, Browser, git_stand, fuehre_aus, pruefliste, VerbindungAbgebrochen  # noqa: E402
+from werkzeug import REPO, FIXTURES, NOTFALL_ZIEL, Browser, git_stand, fuehre_aus, pruefliste, VerbindungAbgebrochen  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location('daten_test', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'daten-test.py'))
 _daten = importlib.util.module_from_spec(_spec)
@@ -55,7 +57,7 @@ _spec.loader.exec_module(_daten)
 vergleiche, gewollt = _daten.vergleiche, _daten.gewollt
 
 # Alte Stände, von denen Geräte auf den neuen Stand wechseln können: Tag -> Oberfläche zum Ausfüllen
-ALTE_STAENDE = {'stand-etappe-2': 'etappe2', 'stand-etappe-1': 'etappe1'}
+ALTE_STAENDE = {'stand-2026-12-13': 'etappe2', 'stand-etappe-2': 'etappe2', 'stand-etappe-1': 'etappe1'}
 
 ZUSTAND = {'dir': None, 'online': True}
 
@@ -207,7 +209,7 @@ def ausfuellen_etappe1(b):
 
 
 def ausfuellen_etappe2(b):
-    """Oberfläche von Etappe 2 (stand-etappe-2): Fenster „Spiel bearbeiten“, Knopfreihen, Szene-Fenster, Menü „Mehr“.
+    """Oberfläche von Etappe 2 (stand-etappe-2, stand-2026-12-13): Fenster „Spiel bearbeiten“, Knopfreihen, Szene-Fenster, Menü „Mehr“.
     Neues Spiel startet mit 2-Mann (Vereins-Einstellung) und ohne Liga."""
     dok = b.befehl('DOM.getDocument')['root']['nodeId']
     knoten = b.befehl('DOM.querySelector', nodeId=dok, selector='#kaderDatei')['nodeId']
@@ -235,7 +237,10 @@ def ausfuellen_etappe2(b):
     tippe('spiel_id', '90003')
     setze('spiel_liga', 'U16-Elit')
     tippe('spiel_gegner', 'Team Rot')
-    setze('spiel_datum', '2026-11-07T17:30', 'input')
+    if b.js("!!document.getElementById('spiel_tag')"):   # ab stand-2026-12-13: Tag, Stunde, Minute (sichtbare Felder)
+        setze('spiel_tag', '2026-11-07'); setze('spiel_stunde', '17'); setze('spiel_minute', '30')
+    else:
+        setze('spiel_datum', '2026-11-07T17:30', 'input')
     tippe('spiel_ort', 'Beispielhalle')
     tippe('supervisor_name', 'Muster Peter')
     setze('sf_name_r1', 'Frei Lea')
@@ -364,6 +369,8 @@ def lauf(von, fehler_gesamt, rueck_ordner=None, gegenprobe=False):
                    'Alter Stand: Englisch/dunkel nicht gespeichert')
             vorher = speicher(b)
             daten_alt = json.loads(vorher['referee_multi_supervision_data'])
+            pruefe((daten_alt.get('global') or {}).get('spiel_datum') == '2026-11-07T17:30',
+                   f"Alter Stand: Spieldatum {(daten_alt.get('global') or {}).get('spiel_datum')!r} statt '2026-11-07T17:30' gespeichert")
             erster = schiris[0][1]
             pruefe(all(daten_alt['referees'].get(k, {}).get('name') == n for _, k, n in schiris), 'Alter Stand: Bewertung nicht gespeichert')
             scores_alt = b.js("Object.fromEntries(Object.entries(gameData.referees).map(([k, d]) => { const s = computeRefScores(d); delete s.radar; return [k, s]; }))")
@@ -510,7 +517,7 @@ def main():
             sys.exit(1)
     rueck_ordner = sys.argv[sys.argv.index('--rueck') + 1] if '--rueck' in sys.argv else None
     if rueck_ordner and len(wege) != 1:
-        wege = [REFERENZ]   # Rückweg aus dem Notfall-Ablauf gehört zum aktuellen Referenzstand
+        wege = [NOTFALL_ZIEL]   # Rückweg aus dem Notfall-Ablauf gehört zu dessen Ziel
     fehler, hinweise = pruefliste(), []
     for von in wege:
         h = lauf(von, fehler, rueck_ordner, gegenprobe)

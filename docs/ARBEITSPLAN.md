@@ -126,23 +126,24 @@ Doku dazwischen: `b0355ac`, `32e57fc`, `651499c`, `caa3cbd`, `59bb44a`, `3407e00
 8. ~~Danach `alle-tests.py` komplett und `bilder.py --gegen`, auf GitHub Pages prüfen (Update-Badge, offline).~~ (erledigt am 26.11.2026: `alle-tests.py` 20/20; GitHub Pages nach ca. 20 s mit `?v=33`, `index.html` und `sw.js` bytegleich mit `main`, alle 25 eingebundenen bzw. offline gespeicherten Dateien und das Vereinslogo erreichbar; auf dem MacBook Stand 33 und offline geprüft, siehe Punkt 4. `bilder.py --gegen` nach dem Merge nicht nochmals: Code identisch mit dem vorher geprüften Stand.)
 9. Zurück, falls nötig: **Notfall-Ablauf** (unten) – seit Etappe 3 mit Ziel `stand-etappe-2`; nur auf Livios ausdrückliches Wort.
 
-**Notfall-Ablauf: zurück auf den alten Stand** – Ziel ist der zuletzt ausgelieferte Stand, seit 26.11.2026 der Tag `stand-etappe-2` (`f5c1070`). Nur nach dem Fast-Forward-Merge einer neuen Etappe; `main` muss linear auf `stand-etappe-2` aufbauen. Nur auf Livios ausdrückliches Wort.
+**Notfall-Ablauf: zurück auf den alten Stand** – Ziel ist der zuletzt ausgelieferte Stand, seit 13.12.2026 der Tag `stand-2026-12-13` (`fa25dd7`, Etappe 2 mit Korrektur Datum & Zeit, `?v=34`; vorher `stand-etappe-2`). Nur nach dem Fast-Forward-Merge einer neuen Etappe; `main` muss linear auf `stand-2026-12-13` aufbauen. Nur auf Livios ausdrückliches Wort.
 
 ```sh
 git switch main && git pull --ff-only
 ALT=$(grep -oE '\?v=[0-9]+' index.html | head -1 | cut -d= -f2); NEU=$((ALT + 1)); echo "?v=$ALT -> ?v=$NEU"
-git revert --no-commit stand-etappe-2..HEAD      # alter Stand wiederhergestellt, Verlauf bleibt erhalten
-sed -i '' -E "s/\?v=[0-9]+\"/?v=$NEU\"/g" index.html   # Nummer über den aktuellen Wert (nie zurück auf ?v=33)
+git revert --no-commit stand-2026-12-13..HEAD    # alter Stand wiederhergestellt, Verlauf bleibt erhalten
+sed -i '' -E "s/\?v=[0-9]+\"/?v=$NEU\"/g" index.html   # Nummer über den aktuellen Wert (nie zurück auf ?v=34)
 git add index.html
-git diff --cached --stat stand-etappe-2          # Kontrolle: nur index.html (?v=) weicht vom alten Stand ab
-git commit -m "Notfall: zurück auf stand-etappe-2 (?v=$NEU)"   # Hook prüft die Nummer
+git diff --cached --stat stand-2026-12-13        # Kontrolle: nur index.html (?v=) weicht vom alten Stand ab
+git commit -m "Notfall: zurück auf stand-2026-12-13 (?v=$NEU)"   # Hook prüft die Nummer
 git push origin main
 ```
 
 - Der Revert stellt den Code des alten Stands wieder her (neue Dateien der neuen Etappe fallen weg), ohne Verlauf zu löschen oder etwas zu überschreiben; kein `reset`, kein Force-Push.
 - Die Nummer muss höher sein als die aktuelle, sonst lehnt der Hook ab und der Service Worker würde die alte Version nicht laden.
-- Die gespeicherten Bewertungen bleiben: Der Wechsel-Test prüft den Rückweg (alte Oberfläche liest die Daten der neuen, auch „Auto“ und „fr“) – mit genau diesem Stand: `wechsel-test.py --von stand-etappe-2 --rueck ORDNER`. Wichtig für Etappe 3: Ein neues Datenmodell muss für diesen Rückweg lesbar bleiben (siehe Etappe 3).
-- **Mit Ziel `stand-etappe-2` noch nicht geprobt** – vor dem Merge von Etappe 3 in einer Wegwerf-Kopie proben (wie am 15.11.2026).
+- Die gespeicherten Bewertungen bleiben: Der Wechsel-Test prüft den Rückweg (alte Oberfläche liest die Daten der neuen, auch „Auto“ und „fr“) – mit genau diesem Stand: `wechsel-test.py --von stand-2026-12-13 --rueck ORDNER`. Wichtig für Etappe 3: Ein neues Datenmodell muss für diesen Rückweg lesbar bleiben (siehe Etappe 3).
+- **Mit Ziel `stand-2026-12-13` noch nicht geprobt** – vor dem Merge von Etappe 3 in einer Wegwerf-Kopie proben (wie am 15.11.2026).
+- Ein Notfall auf `stand-etappe-2` würde die Korrektur Datum & Zeit mit zurücknehmen; darum das neue Ziel.
 - **Geprobt am 15.11.2026 (Ziel damals `stand-etappe-1`)** in einer Wegwerf-Kopie (lokales Repo als „GitHub“, Merge simuliert): `?v=29 → 30`, Hook lehnt mit `?v=7` ab und akzeptiert `?v=30`, Push geht, Ergebnis weicht vom Tag nur in `?v=` ab und ist dateigleich mit dem Rückweg des Wechsel-Tests; Wechsel-Test mit diesem Ergebnis als Rückweg: 0 Fehler.
 - Später wieder vorwärts: `git revert` des Notfall-Commits und `?v=` nochmals erhöhen.
 
@@ -152,13 +153,26 @@ git push origin main
 
 ---
 
+## Korrektur Datum & Zeit (auf `main`, unabhängig von Etappe 3) – erledigt
+**Ausgeliefert am 13.12.2026:** `main` per Fast-Forward auf `fa25dd7` (von `f5c1070`), gepusht; Tag `stand-2026-12-13`. Branch `korrektur-datum` von `etappe-3` (bei der App gleich wie `main`, geprüft mit `git diff --stat main etappe-3 -- js css index.html sw.js manifest.json`: leer), danach `etappe-3` per Fast-Forward nachgezogen.
+
+- Fenster „Spiel bearbeiten“: Tag (Kalender), Stunde 00–23 und Minute 00/15/30/45 als Auswahl; ein Tipp auf die Zeit öffnet keinen Kalender mehr.
+- Neues Spiel (auch nach „Spiel zurücksetzen“): heute, aktuelle Stunde, Minute auf die Viertelstunde abgerundet, aus der Ortszeit; gespeichert erst mit „Fertig“. Gespeichertes Spiel behält Datum und Zeit; alte Zeiten wie 17:20 bleiben.
+- Speicherformat Zeichen für Zeichen gleich: verstecktes Feld `spiel_datum` mit `JJJJ-MM-TTTHH:MM` bzw. leer; Daten-Test DE/EN gegen `stand-etappe-2`: 0 Unterschiede.
+- Tests: `datum-test.py` (feste Uhrzeit), Gegenproben `datum-*`; `wechsel-ohne-erhoehung` setzt `?v=` in der Kopie automatisch auf die Nummer von `stand-etappe-2`.
+- Vor dem Merge: `alle-tests.py` 21/21 (Wechsel-Test beide Wege), Katalog 24/24, `bilder.py --gegen`; Livio auf dem Mac geprüft (Stand 34: Startwerte nach „Spiel zurücksetzen“, Auswahl statt Kalender, Abbrechen speichert nichts, Dark Mode, schmales Fenster).
+- Nach dem Merge: GitHub Pages liefert `?v=34`, `index.html` und `sw.js` bytegleich mit `main`, alle 25 eingebundenen bzw. offline gespeicherten Dateien und das Vereinslogo erreichbar.
+- Danach (13.12.2026): Tag `stand-2026-12-13` = neues Ziel des Notfall-Ablaufs; Wechsel-Test mit drittem Weg ab `stand-2026-12-13` (Datum über Tag/Stunde/Minute ausgefüllt, gespeichertes Datum geprüft, Gegenprobe `wechsel-datum-alte-art`).
+
+---
+
 ## Etappe 3 – Spielliste und Bewertungen wieder öffnen
 - Mehrere Spiele gleichzeitig speichern (statt nur eines). Neues Spiel anlegen, Spiel duplizieren, Spiel archivieren.
 - Bestehende JSON-Dateien (Version 1.0 und 1.1) wieder ins Formular laden und korrigieren.
 - Datenmodell in `localStorage` mit Versionsnummer; bestehende Daten beim ersten Start automatisch übernehmen.
 - „Zurücksetzen“ betrifft nur noch das aktuelle Spiel und fragt mit eigenem Fenster nach.
 
-Arbeits-Branch `etappe-3` (von `main` = `stand-etappe-2`), Referenz für Vergleiche: Tag `stand-etappe-2`. Vorbereitung erledigt (`a35b4e1`): Referenz umgestellt, Wechsel-Test prüft beide Wege (ab `stand-etappe-2` und ab `stand-etappe-1`).
+Arbeits-Branch `etappe-3` (von `main` = `stand-etappe-2`), Referenz für Vergleiche: Tag `stand-etappe-2`. Vorbereitung erledigt (`a35b4e1`): Referenz umgestellt, Wechsel-Test prüft beide Wege (ab `stand-etappe-2` und ab `stand-etappe-1`). Seit 13.12.2026 drei Wege: zusätzlich ab `stand-2026-12-13` (ausgeliefert, Korrektur Datum & Zeit); die Geräte sind jetzt auf diesem Stand.
 
 ### Entscheide (Livio, 26.11.2026)
 - **Rückweg:** Ein alter Stand (Etappe 1 oder 2) zeigt nach einem Rückweg nur das zuletzt aktive Spiel – genügt. Die übrigen Spiele bleiben im neuen Speicher und sind nach dem nächsten Wechsel nach vorne wieder da.
@@ -184,7 +198,7 @@ Arbeits-Branch `etappe-3` (von `main` = `stand-etappe-2`), Referenz für Verglei
 | 3.3 | **Spiel duplizieren, archivieren** (ausgeblendet, wiederherstellbar), **löschen** nur mit Rückfrage | ja |
 | 3.4 | **„Spiel zurücksetzen“** betrifft nur das aktuelle Spiel (eigenes Fenster, „Abbrechen“ vorgewählt) | ja |
 | 3.5 | **Bewertung öffnen:** Exportdateien 1.0 und 1.1 ins Formular laden, passendem Spiel zuordnen oder neu anlegen; bei vorhandener Bewertung Rückfrage „Überschreiben“ / „Als Kopie“ / „Abbrechen“ („Abbrechen“ vorgewählt) | ja |
-| 3.6 | **Abschluss:** alle Texte DE/EN (FR/IT), Notfall-Ablauf mit Ziel `stand-etappe-2` in einer Wegwerf-Kopie proben, iPad-Test (Home-Bildschirm-App), Merge-Checkliste wie bei Etappe 2 (Sicherung der Bewertungen vorher, Test nach dem Merge auf MacBook und iPad) | – |
+| 3.6 | **Abschluss:** alle Texte DE/EN (FR/IT), Notfall-Ablauf mit Ziel `stand-2026-12-13` in einer Wegwerf-Kopie proben, iPad-Test (Home-Bildschirm-App), Merge-Checkliste wie bei Etappe 2 (Sicherung der Bewertungen vorher, Test nach dem Merge auf MacBook und iPad) | – |
 
 Nach jedem Teilschritt: `alle-tests.py` komplett, betroffene Gegenproben, Commit, `git push origin etappe-3`. Mit 3.0 erst nach Livios Go beginnen; jeder weitere Teilschritt nach Livios Go.
 
@@ -193,10 +207,12 @@ Nach jedem Teilschritt: `alle-tests.py` komplett, betroffene Gegenproben, Commit
 |---|---|
 | Vorbereitung: Referenz `stand-etappe-2`, Wechsel-Test mit beiden Wegen | `a35b4e1` |
 | 3.0 Testwerkzeuge: nach Verbindungsabbruch einmal von vorne (nur ohne vorherige Fehler, als Hinweis gezählt); sw-test: Szenario ohne Antwort ist jetzt ein Fehler (vorher grün mit „TIMEOUT“); 4 Gegenproben; `alle-tests.py` 20/20, Katalog 20/20 | `890f822` |
+| Korrektur Datum & Zeit (auch auf `main`, siehe oben) | `fa25dd7` |
+| Tag `stand-2026-12-13`, Wechsel-Test mit drittem Weg, Notfall-Ziel nachgeführt | siehe Verlauf |
 
 **Als Nächstes:** 3.1 Übernahme alter Daten – nur nach Livios Go.
 
-**Fertig, wenn:** Zwei Spiele parallel bearbeitbar; alte Exportdateien öffnen sich korrekt; nach dem Update ist das laufende Spiel noch da – von Etappe 2 **und** von Etappe 1 aus; Rückweg auf Etappe 2 und 1 zeigt das zuletzt aktive Spiel, und Änderungen dort gehen beim nächsten Wechsel nach vorne nicht verloren.
+**Fertig, wenn:** Zwei Spiele parallel bearbeitbar; alte Exportdateien öffnen sich korrekt; nach dem Update ist das laufende Spiel noch da – von `stand-2026-12-13`, von Etappe 2 **und** von Etappe 1 aus; Rückweg auf Etappe 2 und 1 zeigt das zuletzt aktive Spiel, und Änderungen dort gehen beim nächsten Wechsel nach vorne nicht verloren.
 
 ---
 

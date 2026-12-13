@@ -21,10 +21,13 @@ import time
 import urllib.request
 
 HIER = os.path.dirname(os.path.abspath(__file__))
-# Standard-Referenz für alle Vergleiche mit dem alten Stand (Daten-, Übersicht-Test, bilder.py; Rückweg im Wechsel-Test):
-# Tag auf dem Stand nach Etappe 2 (f5c1070, ausgeliefert seit 26.11.2026). Bleibt gültig, auch wenn main weiterläuft.
-# Der Wechsel-Test prüft zusätzlich den Weg ab stand-etappe-1 (Stand vor Etappe 2, 5e59592): Geräte können noch dort sein.
+# Standard-Referenz für alle Vergleiche mit dem alten Stand (Daten-, Übersicht-Test, bilder.py):
+# Tag auf dem Stand nach Etappe 2 (f5c1070, ausgeliefert 26.11.2026). Bleibt gültig, auch wenn main weiterläuft.
+# Der Wechsel-Test prüft drei Wege: ab stand-2026-12-13 (fa25dd7, ausgeliefert 13.12.2026, Korrektur Datum & Zeit),
+# ab stand-etappe-2 und ab stand-etappe-1 (Stand vor Etappe 2, 5e59592) – Geräte können auf jedem davon sein.
 REFERENZ = 'stand-etappe-2'
+# Ziel des Notfall-Ablaufs (Arbeitsplan) = zuletzt ausgelieferter Stand; Rückweg im Wechsel-Test mit --rueck
+NOTFALL_ZIEL = 'stand-2026-12-13'
 REPO = os.path.abspath(os.path.join(HIER, '..', '..'))
 FIXTURES = os.path.join(REPO, 'tests', 'fixtures')
 ERGEBNISSE = os.path.join(HIER, 'ergebnisse')   # steht in .gitignore

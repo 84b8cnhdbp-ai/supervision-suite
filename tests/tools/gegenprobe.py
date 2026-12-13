@@ -79,6 +79,10 @@ GEGENPROBEN = {
         ('js/app.js', '// Start der App und Service Worker', '// Start der App und Service Worker (Gegenprobe: geändert ohne erhöhte ?v=)'),
         ('index.html', nummer_wie_referenz),   # geänderter Code, Nummer wie stand-etappe-2: ohne Erhöhung
     ], 'Update würde blockiert', 'neuer Code mit derselben ?v= wie stand-etappe-2'),
+    'wechsel-datum-alte-art': ('wechsel-test.py', [
+        ('tests/tools/wechsel-test.py', "        setze('spiel_tag', '2026-11-07'); setze('spiel_stunde', '17'); setze('spiel_minute', '30')\n",
+         "        setze('spiel_datum', '2026-11-07T17:30', 'input')\n"),
+    ], 'Spieldatum', 'Weg ab stand-2026-12-13: Datum ins versteckte Feld statt über Tag/Stunde/Minute („Fertig“ überschreibt es)'),
     'score-spalte-alte-regel': ('score-test.py', [
         ('js/layout.js', "  wurzel.setProperty('--spalte-oben', Math.floor(Math.min(normal, window.innerHeight - hoehe - 12)) + 'px');",
          "  wurzel.setProperty('--spalte-oben', normal + 'px');"),
